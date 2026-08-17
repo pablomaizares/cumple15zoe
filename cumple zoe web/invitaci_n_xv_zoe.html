@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis 15 Años - Zoe</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --gold-primary: #D4AF37;
+            --gold-light: #F3E5AB;
+            --gold-dark: #AA771C;
+            --bg-beige: #FAF6F0;
+            --bg-beige-card: #F4EFE6;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-beige);
+            color: #4A4238;
+            overflow-x: hidden;
+        }
+
+        .font-serif-title {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Gold Gradient Text */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #B8860B 0%, #D4AF37 25%, #FFF8DC 50%, #D4AF37 75%, #996515 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 5s linear infinite;
+        }
+
+        .border-gold-gradient {
+            border-image: linear-gradient(135deg, #D4AF37, #FFF8DC, #AA771C) 1;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        /* Shimmer background for buttons */
+        .btn-gold {
+            background: linear-gradient(135deg, #D4AF37 0%, #E6CA65 50%, #B8860B 100%);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+            background: linear-gradient(135deg, #E6CA65 0%, #D4AF37 50%, #C5A059 100%);
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 10px 30px rgba(184, 134, 11, 0.08);
+        }
+
+        /* Floating Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        /* Butterfly Flap Animation */
+        @keyframes flap {
+            0%, 100% { transform: scaleX(1) rotate(-5deg); }
+            50% { transform: scaleX(0.4) rotate(5deg); }
+        }
+
+        .butterfly-wing {
+            animation: flap 0.8s ease-in-out infinite alternate;
+            transform-origin: center;
+        }
+
+        /* Pulsing Glow */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; filter: drop-shadow(0 0 5px rgba(212, 175, 55, 0.5)); }
+            50% { opacity: 0.9; filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.9)); }
+        }
+
+        .pulse-glow {
+            animation: pulseGlow 3s infinite;
+        }
+
+        /* Envelope Lid Flip */
+        .envelope-lid {
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: top;
+        }
+
+        .envelope-open .envelope-lid {
+            transform: rotateX(180deg);
+        }
+
+        /* Click Sparkle Effect */
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FFF8DC, #D4AF37);
+            box-shadow: 0 0 8px #D4AF37;
+            animation: fadeAndFly 1s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes fadeAndFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+        }
+    </style>
+</head>
+<body class="relative min-h-screen text-stone-800 selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Interactive Canvas Layer for Stars and Gold Butterflies -->
+    <canvas id="bgCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- OVERLAY: INTRO / ENVELOPE COVER -->
+    <div id="envelopeOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#FAF6F0] transition-opacity duration-1000 px-4">
+        <div class="relative w-full max-w-lg text-center p-8 rounded-3xl glass-card border border-amber-300/50 shadow-2xl overflow-hidden">
+            
+            <!-- Floating Decorative Butterflies -->
+            <div class="absolute -top-6 -left-6 w-20 h-20 text-amber-500/30 animate-float">
+                <svg viewBox="0 0 100 100" fill="currentColor">
+                    <path d="M50,50 Q20,10 10,40 Q0,70 50,50 Q100,70 90,40 Q80,10 50,50 Z"/>
+                </svg>
+            </div>
+            <div class="absolute -bottom-6 -right-6 w-24 h-24 text-amber-500/20 animate-float" style="animation-delay: 2s;">
+                <svg viewBox="0 0 100 100" fill="currentColor">
+                    <path d="M50,50 Q20,10 10,40 Q0,70 50,50 Q100,70 90,40 Q80,10 50,50 Z"/>
+                </svg>
+            </div>
+
+            <!-- Monogram Seal -->
+            <div class="mx-auto w-24 h-24 mb-6 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-amber-100 p-1 shadow-lg cursor-pointer transform hover:scale-105 transition-transform" onclick="openInvitation()">
+                <div class="w-full h-full rounded-full bg-[#FAF6F0] flex flex-col items-center justify-center border border-amber-300">
+                    <span class="font-script text-4xl text-amber-700">Z</span>
+                    <span class="text-[10px] tracking-widest text-amber-600 uppercase font-semibold">Mis 15</span>
+                </div>
+            </div>
+
+            <p class="font-serif-title italic text-2xl text-amber-800 mb-2">Tiene una invitación especial</p>
+            <h1 class="font-serif-title text-4xl sm:text-5xl font-bold tracking-wider text-gold-gradient mb-6">ZOE</h1>
+            
+            <p class="text-sm text-stone-600 mb-8 max-w-xs mx-auto leading-relaxed">
+                Toca el botón para abrir la invitación y descubrir todos los detalles.
+            </p>
+
+            <button onclick="openInvitation()" class="btn-gold text-stone-900 font-semibold px-8 py-3.5 rounded-full flex items-center justify-center gap-3 mx-auto group">
+                <span>ABRIR INVITACIÓN</span>
+                <i data-lucide="sparkles" class="w-5 h-5 text-stone-900 group-hover:rotate-12 transition-transform"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- AUDIO PLAYER CONTROLLER (Floating Widget) -->
+    <div id="audioWidget" class="fixed bottom-5 right-5 z-40 hidden">
+        <button id="musicToggle" onclick="toggleAudio()" class="p-3.5 rounded-full glass-card border border-amber-400/50 shadow-xl text-amber-700 hover:text-amber-900 flex items-center gap-2 transition-all">
+            <i id="musicIcon" data-lucide="disc" class="w-5 h-5 animate-spin" style="animation-duration: 4s;"></i>
+            <span id="musicStatus" class="text-xs font-semibold pr-1">Música ON</span>
+        </button>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="mainContent" class="relative z-10 opacity-0 transition-opacity duration-1000 max-w-3xl mx-auto px-4 py-8 sm:py-12 space-y-16">
+
+        <!-- HERO SECTION -->
+        <section class="text-center pt-6 sm:pt-10 space-y-6">
+            
+            <!-- Butterfly Graphic Accent -->
+            <div class="flex justify-center items-center gap-3">
+                <div class="h-[1px] w-12 bg-gradient-to-r from-transparent to-amber-400"></div>
+                <svg class="w-8 h-8 text-amber-500 pulse-glow" viewBox="0 0 100 100" fill="currentColor">
+                    <path class="butterfly-wing" d="M50,50 Q10,0 0,35 Q0,75 50,50 Z" />
+                    <path class="butterfly-wing" d="M50,50 Q90,0 100,35 Q100,75 50,50 Z" />
+                </svg>
+                <div class="h-[1px] w-12 bg-gradient-to-l from-transparent to-amber-400"></div>
+            </div>
+
+            <span class="text-xs sm:text-sm tracking-[0.3em] uppercase text-amber-700 font-medium block">
+                Te invito a celebrar mis
+            </span>
+
+            <h1 class="font-serif-title text-6xl sm:text-8xl font-bold text-gold-gradient tracking-wide py-2">
+                15 Años
+            </h1>
+
+            <h2 class="font-script text-5xl sm:text-6xl text-amber-800 -mt-4">
+                Zoe
+            </h2>
+
+            <!-- Phrase Card -->
+            <div class="glass-card p-6 sm:p-8 rounded-2xl border-amber-200/60 shadow-sm max-w-lg mx-auto my-6 relative">
+                <i data-lucide="quote" class="w-8 h-8 text-amber-300 absolute -top-4 -left-3 rotate-12 opacity-60"></i>
+                <p class="font-serif-title text-lg sm:text-xl italic text-stone-700 leading-relaxed">
+                    "Hay momentos en la vida que son inolvidables, pero compartirlos con las personas que más quiero los hace verdaderamente mágicos."
+                </p>
+            </div>
+
+            <!-- COUNTDOWN TIMER -->
+            <div class="space-y-3 pt-4">
+                <p class="text-xs uppercase tracking-widest text-amber-800 font-semibold">Faltan tan solo:</p>
+                <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
+                    <div class="glass-card p-3 rounded-xl text-center border-amber-300/40">
+                        <span id="cd-days" class="font-serif-title text-2xl sm:text-4xl font-bold text-amber-800">00</span>
+                        <span class="block text-[10px] sm:text-xs text-stone-500 uppercase tracking-wider">Días</span>
+                    </div>
+                    <div class="glass-card p-3 rounded-xl text-center border-amber-300/40">
+                        <span id="cd-hours" class="font-serif-title text-2xl sm:text-4xl font-bold text-amber-800">00</span>
+                        <span class="block text-[10px] sm:text-xs text-stone-500 uppercase tracking-wider">Hs</span>
+                    </div>
+                    <div class="glass-card p-3 rounded-xl text-center border-amber-300/40">
+                        <span id="cd-minutes" class="font-serif-title text-2xl sm:text-4xl font-bold text-amber-800">00</span>
+                        <span class="block text-[10px] sm:text-xs text-stone-500 uppercase tracking-wider">Min</span>
+                    </div>
+                    <div class="glass-card p-3 rounded-xl text-center border-amber-300/40">
+                        <span id="cd-seconds" class="font-serif-title text-2xl sm:text-4xl font-bold text-amber-800">00</span>
+                        <span class="block text-[10px] sm:text-xs text-stone-500 uppercase tracking-wider">Seg</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- VENUE & DATE DETAILS -->
+        <section class="space-y-8">
+            <div class="text-center space-y-2">
+                <h2 class="font-serif-title text-3xl sm:text-4xl font-bold text-amber-900">¿Dónde y Cuándo?</h2>
+                <div class="w-16 h-0.5 bg-amber-400 mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Date & Time Card -->
+                <div class="glass-card p-6 sm:p-8 rounded-3xl border-amber-300/50 text-center flex flex-col justify-between hover:shadow-xl transition-shadow">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto text-amber-700 shadow-inner">
+                            <i data-lucide="calendar-heart" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-serif-title text-2xl font-bold text-stone-800">Fiesta de 15</h3>
+                        <p class="text-3xl font-serif-title font-bold text-amber-700">18 DE SEPTIEMBRE</p>
+                        <p class="text-stone-600 font-medium">AÑO 2026</p>
+                        <div class="inline-block bg-amber-100/80 px-4 py-1.5 rounded-full text-amber-900 text-sm font-semibold">
+                            Hora: 21:00 Hs
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-amber-200/60">
+                        <button onclick="addToCalendar()" class="w-full py-2.5 px-4 rounded-full border border-amber-500 text-amber-800 hover:bg-amber-500 hover:text-white transition-all text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            <span>Agendar en mi Calendario</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Venue Card -->
+                <div class="glass-card p-6 sm:p-8 rounded-3xl border-amber-300/50 text-center flex flex-col justify-between hover:shadow-xl transition-shadow">
+                    <div class="space-y-4">
+                        <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto text-amber-700 shadow-inner">
+                            <i data-lucide="map-pin" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-serif-title text-2xl font-bold text-stone-800">Salón de Fiestas</h3>
+                        <p class="text-2xl font-serif-title font-bold text-amber-700">ESTANCIA DEL ESTE</p>
+                        <p class="text-stone-600 text-sm">Avenida Asunción 155</p>
+                        <p class="text-xs text-stone-500">Salta, Argentina</p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-amber-200/60">
+                        <a href="https://maps.google.com/?cid=587748472658569293" target="_blank" rel="noopener noreferrer" class="btn-gold text-stone-900 w-full py-2.5 px-4 rounded-full font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 block">
+                            <i data-lucide="navigation" class="w-4 h-4"></i>
+                            <span>Cómo Llegar (Google Maps)</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- DRESS CODE & GIFT INFO SECTION -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Dress Code -->
+            <div class="glass-card p-6 rounded-3xl border-amber-200/80 text-center space-y-3 relative overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 text-amber-200/40 pointer-events-none">
+                    <i data-lucide="sparkles" class="w-full h-full"></i>
+                </div>
+                <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto text-amber-700">
+                    <i data-lucide="shirt" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif-title text-2xl font-bold text-stone-800">Código de Vestimenta</h3>
+                <p class="text-amber-800 font-bold text-lg tracking-wider">ELEGANTE SPORT</p>
+                <p class="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto">
+                    Ven preparado para disfrutar, lucir increíble y bailar toda la noche.
+                </p>
+            </div>
+
+            <!-- Gift Info -->
+            <div class="glass-card p-6 rounded-3xl border-amber-200/80 text-center space-y-3 relative overflow-hidden">
+                <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto text-amber-700">
+                    <i data-lucide="gift" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif-title text-2xl font-bold text-stone-800">Muestras de Cariño</h3>
+                <p class="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto">
+                    Tu presencia es mi mejor regalo. Si deseas realizarme un presente, puedes colaborar con mi viaje/sueño.
+                </p>
+                <button onclick="toggleModal('giftModal')" class="inline-flex items-center gap-2 text-xs font-semibold text-amber-700 hover:text-amber-900 underline pt-1">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                    <span>Ver datos bancarios / CBU</span>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- RSVP CONFIRMATION FORM -->
+        <section id="rsvpSection" class="glass-card p-6 sm:p-10 rounded-3xl border-amber-300 shadow-lg space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase mb-1">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span>Confirmar antes del 01/09/2026</span>
+                </div>
+                <h2 class="font-serif-title text-3xl sm:text-4xl font-bold text-amber-900">Confirmación de Asistencia</h2>
+                <p class="text-sm text-stone-600">Por favor, confirma tu presencia para esperarte con todo listo.</p>
+            </div>
+
+            <form id="rsvpForm" onsubmit="submitRSVP(event)" class="space-y-4 max-w-md mx-auto">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 uppercase mb-1">Nombre Completo *</label>
+                    <input type="text" id="guestName" required placeholder="Ej: Maria Perez" 
+                           class="w-full px-4 py-3 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white/80 text-stone-800 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 uppercase mb-1">¿Asistirás a la fiesta? *</label>
+                    <select id="attendance" required class="w-full px-4 py-3 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white/80 text-stone-800 text-sm">
+                        <option value="Sí, con muchas ganas de festejar!">¡Sí, ahí estaré!</option>
+                        <option value="Lamentablemente no podré asistir">Lamentablemente no podré ir</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 uppercase mb-1">Restricción Alimentaria</label>
+                    <input type="text" id="dietary" placeholder="Ej: Celíaco, Vegetariano, Ninguno" 
+                           class="w-full px-4 py-3 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white/80 text-stone-800 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 uppercase mb-1">¿Qué canción no puede faltar?</label>
+                    <input type="text" id="songRequest" placeholder="Tu tema preferido para bailar" 
+                           class="w-full px-4 py-3 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white/80 text-stone-800 text-sm">
+                </div>
+
+                <button type="submit" class="btn-gold text-stone-900 font-bold w-full py-3.5 rounded-xl text-sm uppercase tracking-wider flex items-center justify-center gap-2 mt-4 shadow-md">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Confirmar por WhatsApp</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- WISH BOARD / MENSAJES -->
+        <section class="space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="font-serif-title text-3xl font-bold text-stone-800">Muro de Deseos para Zoe</h2>
+                <p class="text-xs text-stone-600">Déjale un mensaje especial a la cumpleañera</p>
+            </div>
+
+            <!-- Input Wish Form -->
+            <div class="glass-card p-4 sm:p-6 rounded-2xl border-amber-200/70 max-w-lg mx-auto space-y-3">
+                <input type="text" id="wishAuthor" placeholder="Tu Nombre" class="w-full px-3 py-2 rounded-lg border border-amber-300 text-sm bg-white/90">
+                <textarea id="wishText" rows="2" placeholder="Escribe tus buenos deseos..." class="w-full px-3 py-2 rounded-lg border border-amber-300 text-sm bg-white/90"></textarea>
+                <button onclick="addWish()" class="btn-gold text-stone-900 w-full py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+                    <i data-lucide="star" class="w-4 h-4"></i>
+                    <span>Publicar Deseo</span>
+                </button>
+            </div>
+
+            <!-- Wishes Cards Wall -->
+            <div id="wishesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <!-- Preset Sweet Wishes -->
+                <div class="glass-card p-4 rounded-xl border-amber-200/80 space-y-2">
+                    <div class="flex items-center justify-between text-amber-700">
+                        <span class="font-bold text-xs uppercase">Familia</span>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500"></i>
+                    </div>
+                    <p class="text-xs text-stone-700 italic">"Zoe querida, ¡que tengas la noche más mágica e inolvidable de tu vida! Te amamos enormemente."</p>
+                </div>
+
+                <div class="glass-card p-4 rounded-xl border-amber-200/80 space-y-2">
+                    <div class="flex items-center justify-between text-amber-700">
+                        <span class="font-bold text-xs uppercase">Amigos de la escuela</span>
+                        <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500"></i>
+                    </div>
+                    <p class="text-xs text-stone-700 italic">"¡Llegaron los 15 Zoe! A romper la pista este 18 de septiembre. ¡Listos para festejar!"</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="text-center py-8 text-stone-500 space-y-2 border-t border-amber-200/60">
+            <p class="font-serif-title text-2xl text-amber-800 font-bold">¡Te espero para festejar juntos!</p>
+            <p class="text-xs text-stone-500">Zoe XV • 18/09/2026</p>
+        </footer>
+
+    </main>
+
+    <!-- GIFT MODAL -->
+    <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="glass-card bg-white p-6 sm:p-8 rounded-3xl max-w-sm w-full space-y-5 border-amber-300 shadow-2xl relative animate-float" style="animation-duration: 6s;">
+            <button onclick="toggleModal('giftModal')" class="absolute top-4 right-4 text-stone-400 hover:text-stone-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center space-y-1">
+                <i data-lucide="gift" class="w-10 h-10 text-amber-600 mx-auto"></i>
+                <h3 class="font-serif-title text-2xl font-bold text-stone-800">Datos Bancarios</h3>
+                <p class="text-xs text-stone-500">Cuentas habilitadas para regalito</p>
+            </div>
+
+            <div class="space-y-3 text-xs bg-amber-50/70 p-4 rounded-xl border border-amber-200">
+                <div>
+                    <span class="block text-stone-500 text-[10px] uppercase font-semibold">Titular</span>
+                    <span class="font-bold text-stone-800">Zoe</span>
+                </div>
+                <div>
+                    <span class="block text-stone-500 text-[10px] uppercase font-semibold">Alias</span>
+                    <span id="aliasText" class="font-bold text-amber-800 text-sm select-all">ZOE.MIS15.FIESTA</span>
+                </div>
+                <div>
+                    <span class="block text-stone-500 text-[10px] uppercase font-semibold">CBU</span>
+                    <span id="cbuText" class="font-mono text-stone-700 select-all">0000003100045892100482</span>
+                </div>
+            </div>
+
+            <button onclick="copyData('ZOE.MIS15.FIESTA')" class="btn-gold text-stone-900 w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Copiar Alias</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* WEB AUDIO MUSIC SYNTHESIZER (No external broken audio links) */
+        let audioCtx = null;
+        let isPlaying = false;
+        let musicInterval = null;
+
+        function initSynthAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            playHarpArpeggio();
+            isPlaying = true;
+            document.getElementById('audioWidget').classList.remove('hidden');
+        }
+
+        function playHarpArpeggio() {
+            // Magical harp-like arpeggio loop (D major / B minor gentle tones)
+            const notes = [293.66, 369.99, 440.00, 587.33, 739.99, 880.00, 739.99, 587.33]; // D4, F#4, A4, D5, F#5, A5
+            let index = 0;
+
+            if (musicInterval) clearInterval(musicInterval);
+
+            musicInterval = setInterval(() => {
+                if (!isPlaying || !audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(notes[index], audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.2);
+
+                index = (index + 1) % notes.length;
+            }, 350);
+        }
+
+        function toggleAudio() {
+            const statusText = document.getElementById('musicStatus');
+            const musicIcon = document.getElementById('musicIcon');
+
+            if (isPlaying) {
+                isPlaying = false;
+                if (audioCtx) audioCtx.suspend();
+                statusText.innerText = 'Música OFF';
+                musicIcon.classList.remove('animate-spin');
+            } else {
+                isPlaying = true;
+                if (audioCtx) audioCtx.resume();
+                else initSynthAudio();
+                statusText.innerText = 'Música ON';
+                musicIcon.classList.add('animate-spin');
+            }
+        }
+
+        /* CANVAS BACKGROUND ANIMATION: Butterflies and Stars */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const particles = [];
+        const butterflies = [];
+
+        // Generate Golden Stars
+        for (let i = 0; i < 45; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 2 + 0.5,
+                alpha: Math.random(),
+                speed: Math.random() * 0.02 + 0.005
+            });
+        }
+
+        // Generate Butterflies
+        for (let i = 0; i < 6; i++) {
+            butterflies.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 12 + 10,
+                vx: (Math.random() - 0.5) * 0.8,
+                vy: (Math.random() - 0.5) * 0.8 - 0.2,
+                angle: 0,
+                wingSpeed: Math.random() * 0.1 + 0.1
+            });
+        }
+
+        function drawBackground() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Stars
+            particles.forEach(p => {
+                p.alpha += p.speed;
+                if (p.alpha > 1 || p.alpha < 0) p.speed = -p.speed;
+
+                ctx.save();
+                ctx.globalAlpha = Math.abs(p.alpha);
+                ctx.fillStyle = '#D4AF37';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Draw Golden Butterflies
+            butterflies.forEach(b => {
+                b.x += b.vx;
+                b.y += b.vy;
+                b.angle += b.wingSpeed;
+
+                if (b.x < -20) b.x = canvas.width + 20;
+                if (b.x > canvas.width + 20) b.x = -20;
+                if (b.y < -20) b.y = canvas.height + 20;
+                if (b.y > canvas.height + 20) b.y = -20;
+
+                const wingWidth = Math.sin(b.angle) * b.size;
+
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.fillStyle = 'rgba(212, 175, 55, 0.45)';
+                ctx.strokeStyle = 'rgba(184, 134, 11, 0.6)';
+                ctx.lineWidth = 1;
+
+                // Left Wing
+                ctx.beginPath();
+                ctx.ellipse(-wingWidth / 2, 0, Math.abs(wingWidth) / 2, b.size / 1.5, Math.PI / 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Right Wing
+                ctx.beginPath();
+                ctx.ellipse(wingWidth / 2, 0, Math.abs(wingWidth) / 2, b.size / 1.5, -Math.PI / 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.restore();
+            });
+
+            requestAnimationFrame(drawBackground);
+        }
+        drawBackground();
+
+        /* OPEN INVITATION ACTION */
+        function openInvitation() {
+            const overlay = document.getElementById('envelopeOverlay');
+            const main = document.getElementById('mainContent');
+
+            overlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                main.classList.remove('opacity-0');
+            }, 800);
+
+            initSynthAudio();
+        }
+
+        /* COUNTDOWN TIMER LOGIC */
+        const eventDate = new Date('2026-09-18T21:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const diff = eventDate - now;
+
+            if (diff <= 0) {
+                document.getElementById('cd-days').innerText = "00";
+                document.getElementById('cd-hours').innerText = "00";
+                document.getElementById('cd-minutes').innerText = "00";
+                document.getElementById('cd-seconds').innerText = "00";
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').innerText = String(seconds).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* RSVP SUBMIT TO WHATSAPP */
+        function submitRSVP(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('guestName').value.trim();
+            const attendance = document.getElementById('attendance').value;
+            const dietary = document.getElementById('dietary').value.trim() || 'Ninguna';
+            const song = document.getElementById('songRequest').value.trim() || 'Sorpréndeme';
+
+            const phone = "543875866106"; // Contact number for Estancia del este / Host
+            const message = `¡Hola Zoe! Confirmo mi asistencia para tus 15 Años ✨%0A%0A` +
+                            `👤 *Nombre:* ${encodeURIComponent(name)}%0A` +
+                            `🎉 *Asistencia:* ${encodeURIComponent(attendance)}%0A` +
+                            `🍽️ *Restricción alimentaria:* ${encodeURIComponent(dietary)}%0A` +
+                            `🎵 *Canción sugerida:* ${encodeURIComponent(song)}`;
+
+            window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+        }
+
+        /* ADD WISH FUNCTION */
+        function addWish() {
+            const author = document.getElementById('wishAuthor').value.trim();
+            const text = document.getElementById('wishText').value.trim();
+
+            if (!author || !text) {
+                alert('Por favor escribe tu nombre y un mensaje para Zoe.');
+                return;
+            }
+
+            const container = document.getElementById('wishesContainer');
+            const card = document.createElement('div');
+            card.className = "glass-card p-4 rounded-xl border-amber-200/80 space-y-2 animate-float";
+            card.style.animationDuration = "8s";
+            card.innerHTML = `
+                <div class="flex items-center justify-between text-amber-700">
+                    <span class="font-bold text-xs uppercase">${escapeHtml(author)}</span>
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-500"></i>
+                </div>
+                <p class="text-xs text-stone-700 italic">"${escapeHtml(text)}"</p>
+            `;
+
+            container.prepend(card);
+            lucide.createIcons();
+
+            document.getElementById('wishAuthor').value = '';
+            document.getElementById('wishText').value = '';
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        }
+
+        /* CALENDAR LINK GENERATOR */
+        function addToCalendar() {
+            const title = encodeURIComponent("Mis 15 Años Zoe");
+            const details = encodeURIComponent("¡Celebración de los 15 Años de Zoe en Estancia del Este! Atuendo: Elegante Sport.");
+            const location = encodeURIComponent("Estancia del Este, Av. Asunción 155, Salta");
+            const startDate = "20260918T210000";
+            const endDate = "20260919T050000";
+
+            const googleUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startDate}/${endDate}&details=${details}&location=${location}`;
+            window.open(googleUrl, '_blank');
+        }
+
+        /* MODAL HELPERS */
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        /* COPY TO CLIPBOARD */
+        function copyData(text) {
+            const input = document.createElement('input');
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            alert('¡Alias copiado al portapapeles!');
+        }
+
+        /* SPARKLE EFFECT ON CLICK */
+        window.addEventListener('click', (e) => {
+            for (let i = 0; i < 6; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'sparkle-particle';
+                particle.style.left = `${e.clientX}px`;
+                particle.style.top = `${e.clientY}px`;
+
+                const tx = (Math.random() - 0.5) * 80;
+                const ty = (Math.random() - 0.5) * 80;
+                particle.style.setProperty('--tx', `${tx}px`);
+                particle.style.setProperty('--ty', `${ty}px`);
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        });
+
+        // Initialize icons on load
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
